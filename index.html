@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Madikar Taila — Order Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,600&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CONFIG — edit these when real shop details are confirmed
+     ============================================================ */
+  :root{
+    --charcoal:#2B2420;      /* kolhu charcoal - base dark */
+    --gold:#C89B3C;          /* pressed mustard - primary accent */
+    --cream:#EDE3D0;         /* sesame cream - light text/surface */
+    --ember:#B5541E;         /* turmeric ember - secondary accent */
+    --rust:#7A3B2E;          /* ragi rust - card surface */
+    --sand:#D8C9A3;          /* millet sand - subtle surface */
+    --ok:#5C7A4A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--charcoal);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    padding-bottom:90px;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+
+  /* ---------- Header ---------- */
+  header{
+    padding:28px 20px 22px;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(200,155,60,0.18), transparent 55%),
+      var(--charcoal);
+    border-bottom:1px solid rgba(216,201,163,0.15);
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:16px; height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(30px,7vw,42px);
+    margin-top:8px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{ color:var(--gold); font-style:italic; font-weight:600; }
+  .tagline{
+    margin-top:6px;
+    color:var(--sand);
+    font-size:14.5px;
+    max-width:38ch;
+  }
+  .shop-meta{
+    margin-top:14px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    font-size:12.5px;
+    color:var(--sand);
+    font-family:'JetBrains Mono', monospace;
+  }
+  .shop-meta span{display:flex; align-items:center; gap:5px;}
+
+  /* ---------- Category wheel ---------- */
+  .cat-nav{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:16px 20px;
+    background:rgba(0,0,0,0.15);
+    border-bottom:1px solid rgba(216,201,163,0.12);
+    scrollbar-width:none;
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(8px);
+  }
+  .cat-nav::-webkit-scrollbar{display:none;}
+  .cat-btn{
+    flex:0 0 auto;
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid rgba(216,201,163,0.3);
+    background:transparent;
+    color:var(--sand);
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all 0.2s ease;
+    position:relative;
+  }
+  .cat-btn.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:var(--charcoal);
+  }
+  .cat-btn .dot{
+    display:inline-block;
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--ember);
+    margin-right:6px;
+    vertical-align:middle;
+  }
+  .cat-btn.active .dot{ background:var(--charcoal); }
+
+  /* ---------- Product grid ---------- */
+  main{ padding:22px 16px 10px; }
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:600;
+    margin:22px 4px 14px;
+    color:var(--cream);
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .section-title .count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--gold);
+    font-weight:400;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  @media(min-width:640px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+  @media(min-width:900px){ .grid{ grid-template-columns:repeat(4,1fr); } }
+
+  .card{
+    background:var(--rust);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    border:1px solid rgba(216,201,163,0.1);
+    transition:transform 0.15s ease;
+  }
+  .card:active{ transform:scale(0.98); }
+  .card-img{
+    width:100%;
+    aspect-ratio:1/1;
+    background:var(--sand);
+    object-fit:cover;
+    display:block;
+  }
+  .card-body{
+    padding:11px 12px 13px;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    flex:1;
+  }
+  .card-name{
+    font-size:13.5px;
+    font-weight:600;
+    line-height:1.3;
+    color:var(--cream);
+  }
+  .card-desc{
+    font-size:11.5px;
+    color:var(--sand);
+    line-height:1.35;
+    flex:1;
+  }
+  .price-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    margin-top:2px;
+  }
+  .price-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--gold);
+  }
+  .price-tag .dummy{
+    font-size:9px;
+    color:var(--ember);
+    display:block;
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    letter-spacing:0.03em;
+  }
+  select.variant{
+    width:100%;
+    background:rgba(0,0,0,0.25);
+    color:var(--cream);
+    border:1px solid rgba(216,201,163,0.25);
+    border-radius:7px;
+    padding:6px 8px;
+    font-size:11.5px;
+    font-family:'Work Sans', sans-serif;
+  }
+  .add-btn{
+    margin-top:2px;
+    width:100%;
+    padding:8px;
+    border-radius:8px;
+    border:none;
+    background:var(--gold);
+    color:var(--charcoal);
+    font-weight:700;
+    font-size:12.5px;
+    cursor:pointer;
+    transition:background 0.15s;
+  }
+  .add-btn:active{ background:#b98c30; }
+  .add-btn.added{ background:var(--ok); color:var(--cream); }
+
+  /* ---------- Cart bar ---------- */
+  .cart-bar{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:var(--gold);
+    color:var(--charcoal);
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    z-index:40;
+    box-shadow:0 -4px 20px rgba(0,0,0,0.35);
+    transform:translateY(110%);
+    transition:transform 0.25s ease;
+  }
+  .cart-bar.visible{ transform:translateY(0); }
+  .cart-bar-info{ font-weight:700; font-size:14px; }
+  .cart-bar-info .sub{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:400;
+    font-size:11px;
+    margin-top:2px;
+  }
+  .cart-bar button{
+    background:var(--charcoal);
+    color:var(--cream);
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+  }
+
+  /* ---------- Cart drawer ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    z-index:49;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.2s ease;
+  }
+  .overlay.visible{ opacity:1; pointer-events:auto; }
+  .drawer{
+    position:fixed;
+    right:0; top:0; bottom:0;
+    width:min(400px, 92vw);
+    background:var(--charcoal);
+    z-index:50;
+    transform:translateX(100%);
+    transition:transform 0.25s ease;
+    display:flex;
+    flex-direction:column;
+    border-left:1px solid rgba(216,201,163,0.15);
+  }
+  .drawer.visible{ transform:translateX(0); }
+  .drawer-head{
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid rgba(216,201,163,0.15);
+  }
+  .drawer-head h2{ font-family:'Fraunces', serif; font-size:20px; }
+  .drawer-head button{
+    background:none; border:none; color:var(--sand);
+    font-size:22px; cursor:pointer; line-height:1;
+  }
+  .drawer-items{ flex:1; overflow-y:auto; padding:12px 20px; }
+  .drawer-empty{ color:var(--sand); font-size:13.5px; padding:30px 0; text-align:center; }
+  .drawer-item{
+    display:flex; gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid rgba(216,201,163,0.08);
+  }
+  .drawer-item img{ width:50px; height:50px; border-radius:8px; object-fit:cover; background:var(--sand); }
+  .di-info{ flex:1; }
+  .di-name{ font-size:13px; font-weight:600; }
+  .di-variant{ font-size:11px; color:var(--sand); margin-top:1px; }
+  .di-row{ display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
+  .qty-ctrl{ display:flex; align-items:center; gap:8px; }
+  .qty-ctrl button{
+    width:22px; height:22px; border-radius:5px; border:1px solid rgba(216,201,163,0.3);
+    background:transparent; color:var(--cream); cursor:pointer; font-size:14px; line-height:1;
+  }
+  .qty-ctrl .qty-num{ font-family:'JetBrains Mono', monospace; font-size:12.5px; min-width:14px; text-align:center; }
+  .di-price{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--gold); }
+  .di-remove{ background:none; border:none; color:var(--ember); font-size:11px; cursor:pointer; text-decoration:underline; }
+
+  .drawer-foot{ padding:18px 20px 22px; border-top:1px solid rgba(216,201,163,0.15); }
+  .total-row{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px; }
+  .total-row .amt{ font-family:'JetBrains Mono', monospace; color:var(--gold); }
+  .checkout-note{ font-size:11px; color:var(--sand); margin-bottom:12px; line-height:1.4; }
+  .wa-btn{
+    width:100%;
+    padding:13px;
+    border-radius:9px;
+    border:none;
+    background:#25D366;
+    color:#0b2b17;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .upi-btn{
+    width:100%;
+    margin-top:9px;
+    padding:12px;
+    border-radius:9px;
+    border:1px solid var(--gold);
+    background:transparent;
+    color:var(--gold);
+    font-weight:700;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+
+  footer{
+    text-align:center;
+    padding:26px 20px 20px;
+    font-size:11px;
+    color:var(--sand);
+    font-family:'JetBrains Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Dharwad · Cold-Pressed &amp; Ayurvedic</div>
+  <h1>Madikar <em>Taila</em></h1>
+  <p class="tagline">Cold-pressed oils, millets and Ayurvedic essentials — pressed the traditional way, with no chemicals or preservatives.</p>
+  <div class="shop-meta">
+    <span>📍 Navalgund Road, Dharwad 580001</span>
+    <span>📞 <span id="phoneDisplay">70000 00000</span> <em style="color:var(--ember); font-style:normal;">(dummy)</em></span>
+  </div>
+</header>
+
+<nav class="cat-nav" id="catNav"></nav>
+
+<main id="main"></main>
+
+<footer>Prices marked <span style="color:var(--ember);">DUMMY</span> are placeholders — update in the code once confirmed by the shop.</footer>
+
+<!-- Cart bar -->
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-info">
+    <span id="cartCount">0 items</span>
+    <span class="sub" id="cartTotal">₹0</span>
+  </div>
+  <button onclick="openDrawer()">View Cart</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Your Order</h2>
+    <button onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="total-row"><span>Total</span><span class="amt" id="drawerTotal">₹0</span></div>
+    <p class="checkout-note">Tapping "Send Order on WhatsApp" opens WhatsApp with your order pre-filled. Confirm quantity &amp; payment with the shop directly.</p>
+    <button class="wa-btn" onclick="sendWhatsApp()">📲 Send Order on WhatsApp</button>
+    <button class="upi-btn" onclick="payUPI()">Pay via UPI</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — replace dummy values once confirmed by shop owner
+   ============================================================ */
+const CONFIG = {
+  shopName: "Madikar Taila",
+  whatsappNumber: "919999999999",   // DUMMY — replace with real WhatsApp number, country code + number, no + or spaces
+  upiId: "madikartaila@dummyupi",   // DUMMY — replace with real UPI ID
+  upiPayeeName: "Madikar Taila"
+};
+
+/* ============================================================
+   PRODUCT DATA — extracted from madikartaila.in
+   Prices marked dummy:true are placeholders (no price was listed
+   on the site) — update the `price` field once known.
+   variants: for products with a price range, pick one price per size.
+   ============================================================ */
+const CATEGORIES = [
+  { id: "oil", name: "Cold Pressed Oil" },
+  { id: "millets", name: "Millets" },
+  { id: "essentials", name: "Essentials" },
+  { id: "soap", name: "Beauty Soap" },
+  { id: "others", name: "Others" },
+  { id: "tea", name: "Tea / Kashaya" }
+];
+
+const PRODUCTS = [
+  // ---- Cold Pressed Oil ----
+  { id:"p1", cat:"oil", name:"Black Sesame Oil", desc:"Cold-pressed black sesame oil, rich in nutrients.", img:"https://madikartaila.in/wp-content/uploads/2025/10/pp2.png",
+    variants:[{label:"250ml",price:200},{label:"500ml",price:550},{label:"1L",price:995}] },
+  { id:"p2", cat:"oil", name:"Mustard Oil", desc:"Extracted from the best quality mustard seeds.", img:"https://madikartaila.in/wp-content/uploads/2025/10/PP.png",
+    variants:[{label:"250ml",price:95},{label:"500ml",price:210},{label:"1L",price:395}] },
+  { id:"p3", cat:"oil", name:"Sesame Oil", desc:"Used in Ayurvedic medicine for centuries.", img:"https://madikartaila.in/wp-content/uploads/2025/10/PP3.png",
+    price:625 },
+  { id:"p4", cat:"oil", name:"Herbal Hair Oil", desc:"Nourishing oil for strong, shiny, dandruff-free hair.", img:"https://madikartaila.in/wp-content/uploads/2025/10/p7.png",
+    price:245 },
+  { id:"p5", cat:"oil", name:"Castor Oil", desc:"Thick, nutrient-rich oil for hair growth and skin.", img:"https://madikartaila.in/wp-content/uploads/2025/10/p6.png",
+    variants:[{label:"100ml",price:40},{label:"250ml",price:80}] },
+  { id:"p6", cat:"oil", name:"Groundnut Oil", desc:"Cold-pressed groundnut oil for everyday cooking.", img:"https://madikartaila.in/wp-content/uploads/2025/09/2_11zon.jpg",
+    price:220, dummy:true },
+  { id:"p7", cat:"oil", name:"Coconut Oil", desc:"Pure cold-pressed coconut oil.", img:"https://madikartaila.in/wp-content/uploads/2025/09/2_11zon.jpg",
+    price:280, dummy:true },
+  { id:"p8", cat:"oil", name:"Almond Oil", desc:"Cold-pressed almond oil for skin and hair.", img:"https://madikartaila.in/wp-content/uploads/2025/09/2_11zon.jpg",
+    price:450, dummy:true },
+
+  // ---- Millets ----
+  { id:"p9", cat:"millets", name:"Barnyard Millet", desc:"Nutrient-dense millet for fasting and detox meals.", img:"https://madikartaila.in/wp-content/uploads/2025/09/BANYARD-MILET.jpg",
+    variants:[{label:"500g",price:160},{label:"1kg",price:295}] },
+  { id:"p10", cat:"millets", name:"Little Millet", desc:"Light, nutritious grain ideal for detox meals.", img:"https://madikartaila.in/wp-content/uploads/2025/09/LITTLE-MILLET.jpg",
+    variants:[{label:"500g",price:65},{label:"1kg",price:130}] },
+  { id:"p11", cat:"millets", name:"Browntop Millet", desc:"Traditional millet variety.", img:"https://madikartaila.in/wp-content/uploads/2025/09/BROWNTOP-MILLET.jpg",
+    price:500 },
+  { id:"p12", cat:"millets", name:"Foxtail Millet", desc:"Naturally grown, rich in fiber.", img:"https://madikartaila.in/wp-content/uploads/2025/09/FOXTAIL-MILLET.jpg",
+    variants:[{label:"500g",price:70},{label:"1kg",price:130}] },
+  { id:"p13", cat:"millets", name:"Proso Millet", desc:"Wholesome millet supporting energy and digestion.", img:"https://madikartaila.in/wp-content/uploads/2025/09/PORSO.jpg",
+    variants:[{label:"500g",price:70},{label:"1kg",price:130}] },
+
+  // ---- Essentials ----
+  { id:"p14", cat:"essentials", name:"Liquid Jaggery", desc:"Unrefined cane jaggery for daily sweetness.", img:"https://madikartaila.in/wp-content/uploads/2025/10/jjj.jpg",
+    price:125 },
+  { id:"p15", cat:"essentials", name:"Finger Millet Cookies", desc:"Balance of health and taste.", img:"https://madikartaila.in/wp-content/uploads/2025/10/Coo-1.png",
+    price:70 },
+  { id:"p16", cat:"essentials", name:"Cube Jaggery with Masala", desc:"Unrefined cane jaggery, spiced.", img:"https://madikartaila.in/wp-content/uploads/2025/10/cube.jpg",
+    price:125 },
+  { id:"p17", cat:"essentials", name:"Pumpkin Seeds", desc:"Crunchy, protein-rich snack.", img:"https://madikartaila.in/wp-content/uploads/2025/10/SEEDS-1.jpg",
+    price:65 },
+  { id:"p18", cat:"essentials", name:"Chia Seeds", desc:"Protein-rich superfood, Omega-3 and fiber.", img:"https://madikartaila.in/wp-content/uploads/2025/10/chia-seed.jpg",
+    price:70 },
+  { id:"p19", cat:"essentials", name:"Charcoal Tooth Powder", desc:"Natural teeth whitening and detox.", img:"https://madikartaila.in/wp-content/uploads/2025/10/tooth-powder.png",
+    price:100 },
+  { id:"p20", cat:"essentials", name:"Ragi Flour", desc:"Nutrient-dense flour rich in calcium and iron.", img:"https://madikartaila.in/wp-content/uploads/2025/09/ess-1_11zon-e1760090945182.jpg",
+    price:95 },
+  { id:"p21", cat:"essentials", name:"Jaggery Powder", desc:"Unrefined cane jaggery powder.", img:"https://madikartaila.in/wp-content/uploads/2025/09/Gemini_Generated_Image_dtfe2sdtfe2sdtfe_11zon-e1760001278984.jpg",
+    price:110 },
+  { id:"p22", cat:"essentials", name:"Honey", desc:"Raw, natural honey.", img:"https://madikartaila.in/wp-content/uploads/2025/09/ess-1_11zon-e1760090945182.jpg",
+    price:350, dummy:true },
+  { id:"p23", cat:"essentials", name:"Turmeric Powder", desc:"Pure, unadulterated turmeric powder.", img:"https://madikartaila.in/wp-content/uploads/2025/09/ess-1_11zon-e1760090945182.jpg",
+    price:90, dummy:true },
+  { id:"p24", cat:"essentials", name:"Chilli Powder (Byadagi)", desc:"Byadagi chilli powder, mild heat and deep colour.", img:"https://madikartaila.in/wp-content/uploads/2025/09/ess-1_11zon-e1760090945182.jpg",
+    price:120, dummy:true },
+
+  // ---- Beauty Soap ----
+  { id:"p25", cat:"soap", name:"Panchgavya Soap", desc:"Traditional Ayurvedic soap with 5 cow ingredients.", img:"https://madikartaila.in/wp-content/uploads/2025/09/Gemini_Generated_Image_yw7vl6yw7vl6yw7v_11zon-e1759928150749.jpg",
+    price:65 },
+  { id:"p26", cat:"soap", name:"Orange Scrub Soap", desc:"Citrus soap for refreshing, glowing skin.", img:"https://madikartaila.in/wp-content/uploads/2025/09/Gemini_Generated_Image_bfxpnxbfxpnxbfxp_11zon1-e1759928000949.jpg",
+    price:84 },
+  { id:"p27", cat:"soap", name:"Rose Soap", desc:"Natural rose soap for smooth, fragrant skin.", img:"https://madikartaila.in/wp-content/uploads/2025/09/Gemini_Generated_Image_t7okbkt7okbkt7ok_11zon-e1759928099183.jpg",
+    price:65 },
+  { id:"p28", cat:"soap", name:"Neem Soap", desc:"Antibacterial soap ideal for acne and oily skin.", img:"https://madikartaila.in/wp-content/uploads/2025/09/Gemini_Generated_Image_r7xl7yr7xl7yr7xl_11zon-e1759927690815.jpg",
+    price:90 },
+
+  // ---- Others ----
+  { id:"p29", cat:"others", name:"Turmeric Handmade Soap", desc:"Coffee, neem & turmeric blend.", img:"https://madikartaila.in/wp-content/uploads/2025/10/Turmeric_11zon-1024x1024.jpg",
+    price:90 },
+  { id:"p30", cat:"others", name:"Neem Handwash", desc:"Natural neem-based handwash.", img:"https://madikartaila.in/wp-content/uploads/2025/10/handwash1-e1744286493398_11zon-893x1024.jpg",
+    price:250 },
+  { id:"p31", cat:"others", name:"Coffee Handmade Neem Soap", desc:"Coffee and neem blend soap.", img:"https://madikartaila.in/wp-content/uploads/2025/10/Neem_11zon1-1024x1024.jpg",
+    price:90 },
+  { id:"p32", cat:"others", name:"Coffee Handmade Soap", desc:"Handmade coffee soap.", img:"https://madikartaila.in/wp-content/uploads/2025/10/Coffee_11zon.jpg",
+    price:90 },
+  { id:"p33", cat:"others", name:"Coffee Bodywash", desc:"Invigorating coffee bodywash.", img:"https://madikartaila.in/wp-content/uploads/2025/10/Coffe-Bodywash1-1-683x1024.jpg",
+    price:250 },
+
+  // ---- Tea / Kashaya ----
+  { id:"p34", cat:"tea", name:"Morning Kashaya", desc:"Ayurvedic morning drink for energy and digestion.", img:"", price:200 },
+  { id:"p35", cat:"tea", name:"Lemon Grass Kashaya", desc:"Refreshing herbal blend for detox and relaxation.", img:"", price:200 },
+  { id:"p36", cat:"tea", name:"Ashwagandha Kashaya", desc:"Calming blend for stress relief and sleep.", img:"", price:200 },
+  { id:"p37", cat:"tea", name:"Amala Kashaya", desc:"Vitamin C-rich amla tea for skin and immunity.", img:"", price:150 },
+  { id:"p38", cat:"tea", name:"Spice Tea Kashaya", desc:"Herbal spice blend for immunity and digestion.", img:"", price:150 }
+];
+
+/* ============================================================
+   App state & rendering
+   ============================================================ */
+let activeCat = "oil";
+let cart = {}; // key: productId(+variant) -> {product, variant, qty}
+
+function fmt(n){ return "₹" + n.toLocaleString("en-IN"); }
+
+function renderCatNav(){
+  const nav = document.getElementById("catNav");
+  nav.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-btn ${c.id===activeCat?'active':''}" onclick="selectCat('${c.id}')"><span class="dot"></span>${c.name}</button>`
+  ).join("");
+}
+
+function selectCat(id){
+  activeCat = id;
+  renderCatNav();
+  renderGrid();
+  document.getElementById('main').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderGrid(){
+  const main = document.getElementById("main");
+  const catObj = CATEGORIES.find(c=>c.id===activeCat);
+  const items = PRODUCTS.filter(p=>p.cat===activeCat);
+  main.innerHTML = `
+    <div class="section-title">${catObj.name} <span class="count">${items.length} items</span></div>
+    <div class="grid">${items.map(cardHTML).join("")}</div>
+  `;
+}
+
+function cardHTML(p){
+  const imgTag = p.img
+    ? `<img class="card-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`
+    : `<div class="card-img" style="display:flex;align-items:center;justify-content:center;color:var(--charcoal);font-size:11px;font-family:'JetBrains Mono',monospace;">no image</div>`;
+
+  let priceBlock;
+  if(p.variants){
+    priceBlock = `
+      <select class="variant" id="variant-${p.id}">
+        ${p.variants.map((v,i)=>`<option value="${i}">${v.label} — ${fmt(v.price)}</option>`).join("")}
+      </select>`;
+  } else {
+    priceBlock = `<div class="price-tag">${fmt(p.price)}${p.dummy?'<span class="dummy">DUMMY PRICE</span>':''}</div>`;
+  }
+
+  return `
+    <div class="card">
+      ${imgTag}
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        ${priceBlock}
+        <button class="add-btn" id="btn-${p.id}" onclick="addToCart('${p.id}')">Add to Cart</button>
+      </div>
+    </div>`;
+}
+
+function addToCart(pid){
+  const p = PRODUCTS.find(x=>x.id===pid);
+  let variantLabel = null, price = p.price, dummy = p.dummy;
+  if(p.variants){
+    const sel = document.getElementById(`variant-${pid}`);
+    const v = p.variants[sel.value];
+    variantLabel = v.label; price = v.price;
+  }
+  const key = pid + (variantLabel||"");
+  if(cart[key]){
+    cart[key].qty += 1;
+  } else {
+    cart[key] = { id:pid, name:p.name, variant:variantLabel, price, qty:1, img:p.img, dummy };
+  }
+  const btn = document.getElementById(`btn-${pid}`);
+  btn.textContent = "Added ✓";
+  btn.classList.add("added");
+  setTimeout(()=>{ btn.textContent="Add to Cart"; btn.classList.remove("added"); }, 900);
+  updateCartUI();
+}
+
+function changeQty(key, delta){
+  if(!cart[key]) return;
+  cart[key].qty += delta;
+  if(cart[key].qty <= 0) delete cart[key];
+  updateCartUI();
+  renderDrawerItems();
+}
+
+function removeItem(key){
+  delete cart[key];
+  updateCartUI();
+  renderDrawerItems();
+}
+
+function cartTotals(){
+  let count=0, total=0;
+  Object.values(cart).forEach(i=>{ count+=i.qty; total+=i.qty*i.price; });
+  return {count, total};
+}
+
+function updateCartUI(){
+  const {count, total} = cartTotals();
+  document.getElementById("cartCount").textContent = `${count} item${count!==1?'s':''}`;
+  document.getElementById("cartTotal").textContent = fmt(total);
+  document.getElementById("drawerTotal").textContent = fmt(total);
+  document.getElementById("cartBar").classList.toggle("visible", count>0);
+}
+
+function renderDrawerItems(){
+  const wrap = document.getElementById("drawerItems");
+  const items = Object.entries(cart);
+  if(items.length===0){
+    wrap.innerHTML = `<div class="drawer-empty">Your cart is empty.<br>Add products to get started.</div>`;
+    return;
+  }
+  wrap.innerHTML = items.map(([key,i])=>`
+    <div class="drawer-item">
+      ${i.img ? `<img src="${i.img}" onerror="this.style.display='none'">` : ''}
+      <div class="di-info">
+        <div class="di-name">${i.name}</div>
+        ${i.variant ? `<div class="di-variant">${i.variant}</div>` : ''}
+        <div class="di-row">
+          <div class="qty-ctrl">
+            <button onclick="changeQty('${key}',-1)">−</button>
+            <span class="qty-num">${i.qty}</span>
+            <button onclick="changeQty('${key}',1)">+</button>
+          </div>
+          <div class="di-price">${fmt(i.price*i.qty)}</div>
+        </div>
+        <button class="di-remove" onclick="removeItem('${key}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openDrawer(){
+  renderDrawerItems();
+  document.getElementById("drawer").classList.add("visible");
+  document.getElementById("overlay").classList.add("visible");
+}
+function closeDrawer(){
+  document.getElementById("drawer").classList.remove("visible");
+  document.getElementById("overlay").classList.remove("visible");
+}
+
+function buildOrderText(){
+  const {total} = cartTotals();
+  let lines = [`*New Order — ${CONFIG.shopName}*`, ""];
+  Object.values(cart).forEach(i=>{
+    lines.push(`• ${i.name}${i.variant?` (${i.variant})`:''} x${i.qty} — ${fmt(i.price*i.qty)}`);
+  });
+  lines.push("", `*Total: ${fmt(total)}*`, "", "Name: ", "Delivery Address: ", "Phone: ");
+  return lines.join("\n");
+}
+
+function sendWhatsApp(){
+  if(Object.keys(cart).length===0) return;
+  const text = encodeURIComponent(buildOrderText());
+  window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${text}`, "_blank");
+}
+
+function payUPI(){
+  const {total} = cartTotals();
+  if(total===0) return;
+  const url = `upi://pay?pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.upiPayeeName)}&am=${total}&cu=INR&tn=${encodeURIComponent('Order - '+CONFIG.shopName)}`;
+  window.location.href = url;
+  setTimeout(()=>{
+    alert(`If UPI app didn't open, pay manually to UPI ID: ${CONFIG.upiId}`);
+  }, 1200);
+}
+
+// init
+renderCatNav();
+renderGrid();
+updateCartUI();
+</script>
+</body>
+</html>
